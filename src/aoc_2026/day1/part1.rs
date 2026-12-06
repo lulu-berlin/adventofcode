@@ -46,7 +46,7 @@ mod test {
     use super::multiply_most_common_3_ids;
 
     #[test]
-    fn feature() {
+    fn list() {
         assert_eq!(
             multiply_most_common_3_ids(
                 [
@@ -61,7 +61,7 @@ mod test {
     }
 
     #[test]
-    fn name() {
+    fn input_file() {
         let input: &str = include_str!("input");
 
         assert_eq!(
