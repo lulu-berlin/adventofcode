@@ -1,6 +1,6 @@
 use super::color::Color;
 
-fn total_distance_from_red(instructions: &str) -> usize {
+pub(super) fn total_distance_from_red(instructions: &str) -> usize {
     let mut total_distance = 0;
     let mut current_color = Color::Red;
 

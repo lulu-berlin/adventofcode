@@ -1,6 +1,6 @@
 use std::ops::Sub;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Color {
     Red,
     Orange,
@@ -11,7 +11,7 @@ pub(super) enum Color {
 }
 
 impl Color {
-    const fn to_int(&self) -> usize {
+    pub(super) const fn to_int(self) -> usize {
         match self {
             Color::Red => 0,
             Color::Orange => 1,
@@ -20,6 +20,39 @@ impl Color {
             Color::Blue => 4,
             Color::Violet => 5,
         }
+    }
+
+    pub(super) const fn to_char(self) -> char {
+        match self {
+            Color::Red => 'r',
+            Color::Orange => 'o',
+            Color::Yellow => 'y',
+            Color::Green => 'g',
+            Color::Blue => 'b',
+            Color::Violet => 'v',
+        }
+    }
+
+    pub(super) fn iter_forward(self) -> impl Iterator<Item = Color> {
+        let mut current_color = self;
+
+        std::iter::from_fn(move || {
+            let n = (current_color.to_int() + 1) % 6;
+            let next = Some(current_color);
+            current_color = Color::from(n);
+            next
+        })
+    }
+
+    pub(super) fn iter_backwards(self) -> impl Iterator<Item = Color> {
+        let mut current_color = self;
+
+        std::iter::from_fn(move || {
+            let n = (current_color.to_int() + 5) % 6;
+            let next = Some(current_color);
+            current_color = Color::from(n);
+            next
+        })
     }
 }
 
@@ -60,7 +93,7 @@ impl Sub for Color {
     }
 }
 
-pub(super) fn distance_naive(from: Color, to: Color) -> usize {
+pub(super) fn _distance_naive(from: Color, to: Color) -> usize {
     match (from, to) {
         (Color::Red, Color::Red) => 6,
         (Color::Red, Color::Orange) => 1,
@@ -101,12 +134,154 @@ pub(super) fn distance_naive(from: Color, to: Color) -> usize {
     }
 }
 
-pub(super) fn distance(from: Color, to: Color) -> usize {
+fn distance(from: Color, to: Color) -> usize {
     let from = from.to_int();
     let to = to.to_int();
 
     match ((6 - from) + to) % 6 {
         0 => 6,
         d => d,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn distance_parity() {
+        for from in 0..6 {
+            let from = Color::from(from);
+            for to in 0..6 {
+                let to = Color::from(to);
+                assert_eq!(_distance_naive(from, to), distance(from, to));
+            }
+        }
+    }
+
+    #[test]
+    fn iter_forward() {
+        let mut iter = Color::Red.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+
+        let mut iter = Color::Orange.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+
+        let mut iter = Color::Yellow.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+
+        let mut iter = Color::Green.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+
+        let mut iter = Color::Blue.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+
+        let mut iter = Color::Violet.iter_forward();
+
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Violet));
+    }
+
+    #[test]
+    fn iter_backwards() {
+        let mut iter = Color::Red.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+
+        let mut iter = Color::Violet.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+
+        let mut iter = Color::Blue.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+
+        let mut iter = Color::Green.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+
+        let mut iter = Color::Yellow.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+
+        let mut iter = Color::Orange.iter_backwards();
+
+        assert_eq!(iter.next(), Some(Color::Orange));
+        assert_eq!(iter.next(), Some(Color::Red));
+        assert_eq!(iter.next(), Some(Color::Violet));
+        assert_eq!(iter.next(), Some(Color::Blue));
+        assert_eq!(iter.next(), Some(Color::Green));
+        assert_eq!(iter.next(), Some(Color::Yellow));
+        assert_eq!(iter.next(), Some(Color::Orange));
     }
 }
