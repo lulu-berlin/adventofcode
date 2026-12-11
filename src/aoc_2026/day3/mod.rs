@@ -80,3 +80,39 @@ impl From<&str> for Forest {
 }
 
 mod part1;
+mod part2;
+
+#[cfg(test)]
+mod tests {
+    use super::{Forest, Position};
+
+    #[test]
+    fn from_str_empty() {
+        let forest = Forest::from("...\n...\n...\n");
+
+        assert_eq!(forest.get(0, 0), Position::Ground);
+        assert_eq!(forest.get(1, 0), Position::Ground);
+        assert_eq!(forest.get(2, 0), Position::Ground);
+        assert_eq!(forest.get(0, 1), Position::Ground);
+        assert_eq!(forest.get(1, 1), Position::Ground);
+        assert_eq!(forest.get(2, 1), Position::Ground);
+        assert_eq!(forest.get(0, 2), Position::Ground);
+        assert_eq!(forest.get(1, 2), Position::Ground);
+        assert_eq!(forest.get(2, 2), Position::Ground);
+    }
+
+    #[test]
+    fn from_str_one_tree() {
+        let forest = Forest::from("...\n#..\n...\n");
+
+        assert_eq!(forest.get(0, 0), Position::Ground);
+        assert_eq!(forest.get(1, 0), Position::Ground);
+        assert_eq!(forest.get(2, 0), Position::Ground);
+        assert_eq!(forest.get(0, 1), Position::Tree);
+        assert_eq!(forest.get(1, 1), Position::Ground);
+        assert_eq!(forest.get(2, 1), Position::Ground);
+        assert_eq!(forest.get(0, 2), Position::Ground);
+        assert_eq!(forest.get(1, 2), Position::Ground);
+        assert_eq!(forest.get(2, 2), Position::Ground);
+    }
+}

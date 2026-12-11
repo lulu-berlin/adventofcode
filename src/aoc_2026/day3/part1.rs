@@ -1,7 +1,7 @@
 use super::{Forest, Position};
 
 impl Forest {
-    fn squares(&self) -> usize {
+    fn aligned_squares(&self) -> usize {
         let mut squares = 0;
 
         for y in 0..self.height() {
@@ -40,37 +40,7 @@ impl Forest {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    #[test]
-    fn from_str_empty() {
-        let forest = Forest::from("...\n...\n...\n");
-
-        assert_eq!(forest.get(0, 0), Position::Ground);
-        assert_eq!(forest.get(1, 0), Position::Ground);
-        assert_eq!(forest.get(2, 0), Position::Ground);
-        assert_eq!(forest.get(0, 1), Position::Ground);
-        assert_eq!(forest.get(1, 1), Position::Ground);
-        assert_eq!(forest.get(2, 1), Position::Ground);
-        assert_eq!(forest.get(0, 2), Position::Ground);
-        assert_eq!(forest.get(1, 2), Position::Ground);
-        assert_eq!(forest.get(2, 2), Position::Ground);
-    }
-
-    #[test]
-    fn from_str_one_tree() {
-        let forest = Forest::from("...\n#..\n...\n");
-
-        assert_eq!(forest.get(0, 0), Position::Ground);
-        assert_eq!(forest.get(1, 0), Position::Ground);
-        assert_eq!(forest.get(2, 0), Position::Ground);
-        assert_eq!(forest.get(0, 1), Position::Tree);
-        assert_eq!(forest.get(1, 1), Position::Ground);
-        assert_eq!(forest.get(2, 1), Position::Ground);
-        assert_eq!(forest.get(0, 2), Position::Ground);
-        assert_eq!(forest.get(1, 2), Position::Ground);
-        assert_eq!(forest.get(2, 2), Position::Ground);
-    }
+    use super::Forest;
 
     #[test]
     fn squares_0() {
@@ -80,7 +50,7 @@ mod tests {
 ...
 ...",
             )
-            .squares(),
+            .aligned_squares(),
             0
         );
 
@@ -90,7 +60,7 @@ mod tests {
 ...
 ...",
             )
-            .squares(),
+            .aligned_squares(),
             0
         );
     }
@@ -105,7 +75,7 @@ mod tests {
 .....
 #...#"
             )
-            .squares(),
+            .aligned_squares(),
             1
         );
 
@@ -117,7 +87,7 @@ mod tests {
 .#..#
 ....."
             )
-            .squares(),
+            .aligned_squares(),
             1
         );
 
@@ -129,7 +99,7 @@ mod tests {
 .##..
 ....."
             )
-            .squares(),
+            .aligned_squares(),
             1
         );
 
@@ -141,7 +111,7 @@ mod tests {
 .#.#.
 .##.#"
             )
-            .squares(),
+            .aligned_squares(),
             1
         );
     }
@@ -155,7 +125,7 @@ mod tests {
 .##.
 #..#"
             )
-            .squares(),
+            .aligned_squares(),
             2
         );
 
@@ -167,7 +137,7 @@ mod tests {
 .....
 #.#.#"
             )
-            .squares(),
+            .aligned_squares(),
             2
         );
 
@@ -181,7 +151,7 @@ mod tests {
 .......
 ..#...#"
             )
-            .squares(),
+            .aligned_squares(),
             2
         );
 
@@ -193,7 +163,7 @@ mod tests {
 #.##.
 ..##."
             )
-            .squares(),
+            .aligned_squares(),
             2
         );
     }
@@ -208,7 +178,7 @@ mod tests {
 .....
 #.#.#"
             )
-            .squares(),
+            .aligned_squares(),
             5
         );
     }
@@ -223,7 +193,7 @@ mod tests {
 #####
 #####"
             )
-            .squares(),
+            .aligned_squares(),
             30
         );
     }
@@ -231,6 +201,6 @@ mod tests {
     #[test]
     fn from_puzzle_input() {
         let forest = include_str!("input");
-        assert_eq!(Forest::from(forest).squares(), 394);
+        assert_eq!(Forest::from(forest).aligned_squares(), 394);
     }
 }
