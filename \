@@ -1,0 +1,188 @@
+use std::ops::ControlFlow;
+
+mod part1;
+mod part2;
+
+fn total_number_of_required_instructions(list: &str) -> usize {
+    list.lines()
+        .map(|line| {
+            required_instructions(
+                line.chars()
+                    .map(Color::from_char)
+                    .collect::<Vec<Color>>()
+                    .as_slice(),
+            )
+        })
+        .sum()
+}
+
+fn required_instructions(barcode: &[Color]) -> usize {
+    (1..barcode.len())
+        .find(|&len| {
+            (0..len).all(|i| {
+                matches!(
+                    barcode.iter().copied().skip(i).step_by(len).try_fold(
+                        Color::Undetermined,
+                        |last_color, color| match (last_color, color) {
+                            (Color::Undetermined, color) => ControlFlow::Continue(color),
+                            (last_color, Color::Undetermined) => {
+                                ControlFlow::Continue(last_color)
+                            }
+                            (last_color, color) => {
+                                if last_color == color {
+                                    ControlFlow::Continue(last_color)
+                                } else {
+                                    ControlFlow::Break(last_color)
+                                }
+                            }
+                        }
+                    ),
+                    ControlFlow::Continue(_),
+                )
+            })
+        })
+        .unwrap_or(barcode.len())
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+enum Color {
+    Red,
+    Orange,
+    Yellow,
+    Green,
+    Blue,
+    Violet,
+    Undetermined,
+}
+
+impl Color {
+    fn to_char(self) -> char {
+        match self {
+            Color::Red => 'r',
+            Color::Orange => 'o',
+            Color::Yellow => 'y',
+            Color::Green => 'g',
+            Color::Blue => 'b',
+            Color::Violet => 'v',
+            Color::Undetermined => '?',
+        }
+    }
+
+    fn from_char(c: char) -> Self {
+        match c {
+            'r' => Color::Red,
+            'o' => Color::Orange,
+            'y' => Color::Yellow,
+            'g' => Color::Green,
+            'b' => Color::Blue,
+            'v' => Color::Violet,
+            '?' => Color::Undetermined,
+            _ => panic!("Character '{c}' is not a valid representation of a color"),
+        }
+    }
+
+    fn is_undetermined(self) -> bool {
+        matches!(self, Color::Undetermined)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_required_instructions() {
+        assert_eq!(
+            required_instructions(&[
+                Color::Red,
+                Color::Green,
+                Color::Blue,
+                Color::Red,
+                Color::Green,
+                Color::Blue,
+                Color::Red,
+                Color::Green,
+                Color::Blue,
+                Color::Red
+            ]),
+            3
+        );
+
+        assert_eq!(
+            required_instructions(&[Color::Undetermined, Color::Red, Color::Violet]),
+            2
+        );
+
+        assert_eq!(
+            required_instructions(&[
+                Color::Orange,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Violet,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Yellow
+            ]),
+            5
+        );
+
+        assert_eq!(
+            required_instructions(&[
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Blue,
+                Color::Green,
+                Color::Undetermined,
+                Color::Violet,
+                Color::Undetermined,
+                Color::Undetermined,
+            ]),
+            4
+        );
+
+        assert_eq!(
+            required_instructions(&[
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Blue,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Undetermined,
+            ]),
+            1
+        );
+
+        assert_eq!(
+            required_instructions(&[
+                Color::Undetermined,
+                Color::Undetermined,
+                Color::Undetermined,
+            ]),
+            1
+        );
+    }
+
+    #[test]
+    fn list() {
+        assert_eq!(
+            total_number_of_required_instructions(
+                "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???"
+            ),
+            16
+        );
+    }
+
+    #[test]
+    fn from_puzzle_input() {
+        let barcodes = include_str!("input");
+        assert_eq!(total_number_of_required_instructions(barcodes), 8057);
+    }
+}
